@@ -415,7 +415,13 @@ do_fold(Itr, Fun, Acc0, Opts) ->
         %% the try clause above will raise an exception, and that's the one we
         %% want to propagate. Catch the exception this raises in that case and
         %% ignore it so we don't obscure the original.
-        catch iterator_close(Itr)
+        try iterator_close(Itr) of
+            Value ->
+                Value
+        catch
+            error:_ ->
+                ok
+        end
     end.
 
 fold_loop({error, iterator_closed}, _Itr, _Fun, Acc0) ->
