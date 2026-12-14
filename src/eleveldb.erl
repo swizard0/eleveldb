@@ -43,7 +43,7 @@
          iterator_move/2,
          iterator_close/1]).
 
-%% do_fold exported so that the process of snapshotting the database can be 
+%% do_fold exported so that the process of snapshotting the database can be
 %% separated from the process of running the fold
 -export([do_fold/4]).
 
@@ -215,7 +215,7 @@ async_iterator(_CallerRef, _Ref, _Opts, keys_only) ->
 
 -spec iterator(db_ref(), fold_options()) -> {ok, itr_ref()}.
 %% Note that only read_options may influence the iterator, if the first_key
-%% is to be set, it must be done through explicitly calling iterator_move 
+%% is to be set, it must be done through explicitly calling iterator_move
 iterator(Ref, Opts) ->
     CallerRef = make_ref(),
     async_iterator(CallerRef, Ref, Opts),
@@ -399,7 +399,7 @@ do_fold(Itr, Fun, Acc0, Opts) ->
         %% the try clause above will raise an exception, and that's the one we
         %% want to propagate. Catch the exception this raises in that case and
         %% ignore it so we don't obscure the original.
-        catch iterator_close(Itr)
+        try iterator_close(Itr) of Value -> Value catch error:_ -> ok end
     end.
 
 fold_loop({error, iterator_closed}, _Itr, _Fun, Acc0) ->
